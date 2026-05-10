@@ -4,7 +4,7 @@ services:
   # MySQL数据库
   db:
     image: mysql:8.0
-    container_name: login-mysql
+    container_name: login-mysql-1
     environment:
       MYSQL_ROOT_PASSWORD: root123456
       MYSQL_DATABASE: login_system
@@ -13,7 +13,7 @@ services:
       - mysql-data:/var/lib/mysql
       - ./backend/src/main/resources/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
-      - "3307:3306"
+      - "3308:3308"
     networks:
       - login-network
     healthcheck:
@@ -29,7 +29,7 @@ services:
     build: ./backend
     container_name: login-backend
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -46,7 +46,7 @@ services:
     build: ./frontend
     container_name: login-frontend
     ports:
-      - "3000:80"
+      - "3003:80"
     depends_on:
       - backend
     networks:
