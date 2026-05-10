@@ -1,0 +1,58 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    session:
+      timeout: 30m
+
+spring:
+  application:
+    name: login-system
+  
+  datasource:
+    url: jdbc:mysql://db:3306/login_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  secret: your-256-bit-secret-key-for-jwt-token-generation-please-change-in-production
+  expiration: 86400000  # 24小时(毫秒)
+
+# 国密配置
+sm:
+  # SM2公钥(前端加密用)
+  sm2-public-key: 04E3D6F0F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8
+  # SM2私钥(后端解密用)
+  sm2-private-key: 00D5F0F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8F0F8F3F8
+  # SM4密钥(对称加密)
+  sm4-key: 0123456789ABCDEFFEDCBA9876543210
+
+logging:
+  level:
+    root: INFO
+    com.example.login: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
