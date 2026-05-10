@@ -67,20 +67,67 @@
             <li><el-icon><Check /></el-icon> 完全Docker容器化部署</li>
           </ul>
         </div>
+
+        <div class="login-logs">
+          <h3><el-icon><Monitor /></el-icon> 最近登录历史</h3>
+          <div v-if="loginLogs.length > 0" class="logs-table">
+            <div class="logs-header">
+              <span class="log-time">登录时间</span>
+              <span class="log-ip">IP地址</span>
+              <span class="log-device">设备信息</span>
+            </div>
+            <div v-for="log in loginLogs" :key="log.id" class="log-item">
+              <span class="log-time">{{ formatLoginTime(log.loginTime) }}</span>
+              <span class="log-ip">{{ log.ipAddress || '-' }}</span>
+              <span class="log-device" :title="log.deviceInfo">{{ log.deviceInfo ? (log.deviceInfo.length > 50 ? log.deviceInfo.substring(0, 50) + '...' : log.deviceInfo) : '-' }}</span>
+            </div>
+          </div>
+          <div v-else class="no-logs">
+            <p>暂无登录记录</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, SwitchButton, SuccessFilled, Check } from '@element-plus/icons-vue'
+import { ArrowDown, SwitchButton, SuccessFilled, Check, Monitor } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 import request from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
+
+const loginLogs = ref([])
+
+const formatLoginTime = (time) => {
+  if (!time) return ''
+  const date = new Date(time)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  const seconds = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+}
+
+const fetchLoginLogs = async () => {
+  try {
+    const res = await request.get('/user/login-logs')
+    loginLogs.value = res.data || []
+  } catch (error) {
+    console.error('获取登录日志失败:', error)
+  }
+}
+
+onMounted(() => {
+  fetchLoginLogs()
+})
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
@@ -257,6 +304,89 @@ const handleCommand = async (command) => {
   font-size: 18px;
 }
 
+.login-logs {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid #eee;
+}
+
+.login-logs h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-logs h3 .el-icon {
+  color: #667eea;
+}
+
+.logs-table {
+  background: #f5f7fa;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.logs-header {
+  display: grid;
+  grid-template-columns: 180px 150px 1fr;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 16px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #fff;
+}
+
+.log-item {
+  display: grid;
+  grid-template-columns: 180px 150px 1fr;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e8ecf1;
+  font-size: 13px;
+  color: #666;
+  transition: background 0.2s;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-item:hover {
+  background: #eef2f7;
+}
+
+.log-time {
+  color: #333;
+  font-weight: 500;
+}
+
+.log-ip {
+  font-family: 'Courier New', monospace;
+}
+
+.log-device {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.no-logs {
+  padding: 40px;
+  text-align: center;
+  color: #999;
+  background: #f5f7fa;
+  border-radius: 12px;
+}
+
+.no-logs p {
+  margin: 0;
+  font-size: 14px;
+}
+
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
@@ -268,6 +398,16 @@ const handleCommand = async (command) => {
   
   .content {
     padding: 20px;
+  }
+  
+  .logs-header,
+  .log-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .log-device {
+    max-width: 100%;
   }
 }
 </style>
