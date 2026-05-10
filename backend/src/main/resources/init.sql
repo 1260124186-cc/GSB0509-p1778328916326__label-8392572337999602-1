@@ -26,3 +26,20 @@ INSERT INTO users (username, password, real_name, email, phone) VALUES
 ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '系统管理员', 'admin@example.com', '13800138000'),
 ('user001', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '张三', 'zhangsan@example.com', '13800138001'),
 ('user002', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '李四', 'lisi@example.com', '13800138002');
+
+-- 登录日志表
+CREATE TABLE IF NOT EXISTS login_logs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '日志ID',
+    user_id BIGINT COMMENT '用户ID',
+    username VARCHAR(50) COMMENT '用户名',
+    ip VARCHAR(50) COMMENT '登录IP',
+    location VARCHAR(100) COMMENT '登录地点',
+    device VARCHAR(50) COMMENT '设备类型',
+    browser VARCHAR(50) COMMENT '浏览器',
+    os VARCHAR(50) COMMENT '操作系统',
+    status TINYINT DEFAULT 1 COMMENT '状态: 0-失败 1-成功',
+    message VARCHAR(255) COMMENT '提示信息',
+    login_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '登录时间',
+    INDEX idx_user_id (user_id),
+    INDEX idx_login_time (login_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='登录日志表';

@@ -38,7 +38,7 @@
         </div>
         <h2>欢迎登录!</h2>
         <p class="welcome-text">您已成功登录系统</p>
-        
+
         <div class="info-grid">
           <div class="info-item">
             <div class="info-label">用户ID</div>
@@ -67,12 +67,33 @@
             <li><el-icon><Check /></el-icon> 完全Docker容器化部署</li>
           </ul>
         </div>
+
+        <div class="login-history">
+          <h3>登录历史</h3>
+          <el-table :data="loginLogs" stripe style="width: 100%" v-if="loginLogs.length > 0">
+            <el-table-column prop="loginTime" label="登录时间" width="180" />
+            <el-table-column prop="ip" label="IP地址" width="140" />
+            <el-table-column prop="device" label="设备" width="100" />
+            <el-table-column prop="browser" label="浏览器" width="100" />
+            <el-table-column prop="os" label="操作系统" width="100" />
+            <el-table-column prop="status" label="状态" width="80">
+              <template #default="{ row }">
+                <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
+                  {{ row.status === 1 ? '成功' : '失败' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="message" label="信息" />
+          </el-table>
+          <el-empty v-else description="暂无登录记录" :image-size="60" />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowDown, SwitchButton, SuccessFilled, Check } from '@element-plus/icons-vue'
@@ -81,6 +102,16 @@ import request from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
+const loginLogs = ref([])
+
+const fetchLoginLogs = async () => {
+  try {
+    const res = await request.get('/user/login-logs')
+    loginLogs.value = res.data || []
+  } catch (error) {
+    console.error('获取登录日志失败:', error)
+  }
+}
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
@@ -102,6 +133,10 @@ const handleCommand = async (command) => {
     }
   }
 }
+
+onMounted(() => {
+  fetchLoginLogs()
+})
 </script>
 
 <style scoped>
@@ -170,7 +205,7 @@ const handleCommand = async (command) => {
 
 .welcome-card {
   width: 100%;
-  max-width: 800px;
+  max-width: 960px;
   background: #fff;
   border-radius: 20px;
   padding: 60px;
@@ -257,15 +292,28 @@ const handleCommand = async (command) => {
   font-size: 18px;
 }
 
+.login-history {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid #eee;
+}
+
+.login-history h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+}
+
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .welcome-card {
     padding: 40px 24px;
   }
-  
+
   .content {
     padding: 20px;
   }
