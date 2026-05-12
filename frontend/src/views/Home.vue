@@ -38,7 +38,7 @@
         </div>
         <h2>欢迎登录!</h2>
         <p class="welcome-text">您已成功登录系统</p>
-        
+
         <div class="info-grid">
           <div class="info-item">
             <div class="info-label">用户ID</div>
@@ -58,6 +58,29 @@
           </div>
         </div>
 
+        <div class="login-history">
+          <h3><el-icon><Clock /></el-icon> 最近登录记录</h3>
+          <div class="history-list">
+            <div v-for="(log, index) in loginLogs" :key="log.id" class="history-item">
+              <div class="history-index">{{ index + 1 }}</div>
+              <div class="history-content">
+                <div class="history-time">{{ formatTime(log.loginTime) }}</div>
+                <div class="history-detail">
+                  <span class="history-ip">
+                    <el-icon><Location /></el-icon> {{ log.ipAddress }}
+                  </span>
+                  <span class="history-device" :title="log.deviceInfo">
+                    <el-icon><Monitor /></el-icon> {{ parseDeviceInfo(log.deviceInfo) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div v-if="loginLogs.length === 0" class="empty-history">
+              暂无登录记录
+            </div>
+          </div>
+        </div>
+
         <div class="features">
           <h3>系统特性</h3>
           <ul>
@@ -73,14 +96,74 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, SwitchButton, SuccessFilled, Check } from '@element-plus/icons-vue'
+import { ArrowDown, SwitchButton, SuccessFilled, Check, Clock, Location, Monitor } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 import request from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
+const loginLogs = ref([])
+
+const fetchLoginLogs = async () => {
+  try {
+    const res = await request.get('/user/login-logs', { params: { limit: 10 } })
+    if (res.code === 200) {
+      loginLogs.value = res.data
+    }
+  } catch (error) {
+    console.error('获取登录日志失败:', error)
+  }
+}
+
+const formatTime = (time) => {
+  if (!time) return ''
+  return new Date(time).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+}
+
+const parseDeviceInfo = (userAgent) => {
+  if (!userAgent) return '未知设备'
+
+  let device = ''
+
+  if (userAgent.includes('Windows')) {
+    device = 'Windows'
+  } else if (userAgent.includes('Mac')) {
+    device = 'Mac OS'
+  } else if (userAgent.includes('Linux')) {
+    device = 'Linux'
+  } else if (userAgent.includes('Android')) {
+    device = 'Android'
+  } else if (userAgent.includes('iPhone') || userAgent.includes('iPad')) {
+    device = 'iOS'
+  } else {
+    device = '未知系统'
+  }
+
+  let browser = ''
+  if (userAgent.includes('Chrome')) {
+    browser = 'Chrome'
+  } else if (userAgent.includes('Firefox')) {
+    browser = 'Firefox'
+  } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
+    browser = 'Safari'
+  } else if (userAgent.includes('Edge')) {
+    browser = 'Edge'
+  } else {
+    browser = '未知浏览器'
+  }
+
+  return `${device} · ${browser}`
+}
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
@@ -102,6 +185,10 @@ const handleCommand = async (command) => {
     }
   }
 }
+
+onMounted(() => {
+  fetchLoginLogs()
+})
 </script>
 
 <style scoped>
@@ -257,17 +344,117 @@ const handleCommand = async (command) => {
   font-size: 18px;
 }
 
+.login-history {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid #eee;
+  text-align: left;
+}
+
+.login-history h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-list {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all 0.3s;
+}
+
+.history-item:last-child {
+  margin-bottom: 0;
+}
+
+.history-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.history-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.history-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-time {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+.history-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: #666;
+}
+
+.history-ip,
+.history-device {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.history-device {
+  cursor: help;
+}
+
+.empty-history {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+  font-size: 14px;
+}
+
 @media (max-width: 768px) {
   .info-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .welcome-card {
     padding: 40px 24px;
   }
-  
+
   .content {
     padding: 20px;
+  }
+
+  .history-detail {
+    flex-direction: column;
+    gap: 8px;
   }
 }
 </style>
